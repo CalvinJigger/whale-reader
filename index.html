@@ -291,7 +291,7 @@ function progressOf(b){
 }
 function coverHtml(b, cls){
   if(b.cover) return '<img src="'+esc(b.cover)+'" alt="" loading="lazy">';
-  return '<div class="ph"><span>'+(b.ext==='pdf'?'📄':'🌐')+'</span>'+esc(b.title)+'</div>';
+  return '<div class="ph"><span>'+(b.ext==='pdf'?'📄':'🌐')+'</span></div>';
 }
 
 function renderShelf(){
