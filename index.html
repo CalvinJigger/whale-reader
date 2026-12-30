@@ -388,8 +388,27 @@ async function uploadLocal(){
     }
     await ghPutFile('library.json', bytesFromText(JSON.stringify({updated:Date.now(), books:lib.books}, null, 1)), 'reader: update library');
     toast('已上传 '+done+' 本，云端书单已更新'); 
+    // 先本地乐观更新（Pages CDN 可能要几十秒到几分钟才刷新）
+    S.remote={books:lib.books};
+    S.cloud=lib.books.map(b=>Object.assign({},b,{cover:b.cover?(cloudBase()+b.cover):'',url:b.file?(cloudBase()+b.file):''}));
+    renderShelf();
+    pollCloud(lib.books.length);
   }catch(e){ toast('上传失败：'+String(e.message||e).slice(0,80), 3500); }
-  await refreshCloud(true);
+  refreshCloud(true);
+}
+let cloudPollT=0;
+function pollCloud(want){
+  clearTimeout(cloudPollT); let n=0;
+  const tick=async()=>{
+    const rem=await fetchRemote();
+    if(rem && rem.books.length>=want){
+      S.remote=rem; S.cloud=rem.books.map(b=>Object.assign({},b,{cover:b.cover?(cloudBase()+b.cover):'',url:b.file?(cloudBase()+b.file):''}));
+      renderShelf(); const st=$('#ghStat'); if(st && S.gh && S.cloud.length) st.innerHTML='已连接 <b>'+esc(S.gh.owner+'/'+S.gh.repo)+'</b> · 云端已有 <b>'+S.cloud.length+'</b> 本书<br>'+esc(cloudBase());
+      return;
+    }
+    if(n++<15) cloudPollT=setTimeout(tick, 8000);
+  };
+  cloudPollT=setTimeout(tick, 6000);
 }
 
 /* ---------------- drawer ---------------- */
