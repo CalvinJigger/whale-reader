@@ -1,1 +1,15 @@
-{"updated": 0, "books": []}
+{
+ "updated": 1798591402849,
+ "books": [
+  {
+   "id": "bmy9evm3ka48l",
+   "title": "测试网页书 · 滚动记位",
+   "ext": "html",
+   "size": 436,
+   "added": 1798591394720,
+   "pages": 0,
+   "file": "books/bmy9evm3ka48l.html",
+   "cover": ""
+  }
+ ]
+}
