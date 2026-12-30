@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="小鲸鱼阅读器">
+<meta name="theme-color" content="#0b2421">
+<title>小鲸鱼阅读器 · 在线版</title>
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#071917;--bg2:#0a211e;--card:#0e2b28;--line:rgba(127,227,212,.14);--teal:#7fe3d4;--teal2:#2fb3a3;--ink:#e9f5f2;--mut:#8fb0a9;--amber:#ffb454;--red:#ff8b8b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+body{background:radial-gradient(1200px 600px at 85% -10%,#13413a 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#0f2f2b 0%,transparent 55%),var(--bg)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit}
+.hidden{display:none!important}
+/* ---------------- shelf ---------------- */
+#shelf{min-height:100%;overflow-y:auto;padding-bottom:70px}
+.shelf-inner{max-width:1240px;margin:0 auto;padding:20px 20px 30px}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#1b6f64,#0d3a35);display:grid;place-items:center;font-size:24px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.brand h1{margin:0;font-size:20px;letter-spacing:.5px;white-space:nowrap}
+.tag{margin:3px 0 0;color:var(--mut);font-size:12.5px}
+.acts{display:flex;gap:8px;align-items:center;flex:none}
+.btn{border:1px solid var(--line);background:rgba(127,227,212,.08);padding:9px 14px;border-radius:12px;font-size:14px;font-weight:600;color:var(--ink);transition:.15s}
+.btn.primary{background:linear-gradient(145deg,#39c2b1,#1f9486);color:#04211d;border-color:transparent;box-shadow:0 6px 18px rgba(47,179,163,.28)}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.45}
+.round{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(127,227,212,.06);display:grid;place-items:center;font-size:18px}
+/* resume */
+.resume{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;background:linear-gradient(120deg,rgba(127,227,212,.13),rgba(127,227,212,.04));border:1px solid rgba(127,227,212,.28);cursor:pointer;margin-bottom:14px}
+.resume .cv{width:46px;height:64px;border-radius:6px;overflow:hidden;background:#14332f;flex:none}
+.resume .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.resume .rmain{flex:1;min-width:0}
+.resume .rlab{font-size:11.5px;color:var(--teal);letter-spacing:1.5px;font-weight:700}
+.resume .rtitle{font-size:16.5px;font-weight:700;margin:2px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resume .rmeta{font-size:12.5px;color:var(--mut)}
+.rbar{height:4px;border-radius:2px;background:rgba(127,227,212,.14);margin-top:7px;overflow:hidden}
+.rbar i{display:block;height:100%;background:linear-gradient(90deg,#39c2b1,#7fe3d4);border-radius:2px}
+.resume .go{color:var(--teal);font-size:22px;flex:none}
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13.5px;color:#c6ded8;white-space:nowrap}
+.chip b{font-weight:600;opacity:.65;margin-left:4px;font-size:12px}
+.chip.on{background:linear-gradient(145deg,#39c2b1,#1f9486);color:#04211d;border-color:transparent;font-weight:700}
+.chip.on b{opacity:.75}
+/* sections/grid */
+.sec-h{display:flex;align-items:center;gap:8px;margin:16px 2px 10px;font-size:14.5px;font-weight:700;color:#d7ece7}
+.sec-h::before{content:"";width:3px;height:15px;border-radius:2px;background:var(--teal)}
+.sec-h small{color:var(--mut);font-weight:500;font-size:12.5px;margin-left:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:22px 16px}
+.card{position:relative;cursor:pointer;min-width:0}
+.cv{position:relative;aspect-ratio:1/1.414;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.38);transition:.18s}
+.card:hover .cv{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.5)}
+.cv img{width:100%;height:100%;object-fit:cover;display:block}
+.cv .ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(160deg,#13413a,#0b2623);color:#bfe9e2;padding:10px;text-align:center;font-weight:700;font-size:14px;line-height:1.45}
+.cv .ph span{font-size:30px;opacity:.8}
+.badge{position:absolute;left:6px;top:6px;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.5px;background:rgba(5,20,18,.78);color:var(--teal);z-index:2}
+.badge.read{left:auto;right:6px;background:rgba(255,180,84,.92);color:#341b00}
+.del{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;background:rgba(5,20,18,.78);color:#ffb3b3;font-size:15px;line-height:24px;text-align:center;z-index:3;display:none}
+.card:hover .del{display:block}
+.ttl{font-size:13.5px;font-weight:600;line-height:1.45;margin-top:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tmeta{font-size:12px;color:var(--mut);margin-top:3px}
+.empty{margin:34px 0 10px;border:1.5px dashed rgba(127,227,212,.3);border-radius:18px;padding:38px 20px;text-align:center;color:var(--mut);line-height:2}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.empty .big{font-size:34px;display:block;margin-bottom:6px}
+.foot{text-align:center;color:#6f8f88;font-size:12px;margin-top:34px;line-height:1.9}
+.dragover #shelf{outline:3px dashed var(--teal);outline-offset:-10px}
+/* ---------------- reader ---------------- */
+#reader{position:fixed;inset:0;background:#04100e;z-index:50;overflow:hidden;user-select:none;-webkit-user-select:none}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:66px 10px 70px;transition:padding .22s ease}
+#reader.clean #stage{padding:6px}
+#stage canvas{max-width:100%;max-height:100%;width:auto;height:auto;display:block;background:#fff;border-radius:3px;box-shadow:0 6px 30px rgba(0,0,0,.55)}
+#stage.spread canvas{max-width:calc(50% - 4px)}
+#stage iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#fff;display:block}
+#reader.htmlmode #stage{padding:54px 0 0}
+#reader.htmlmode.clean #stage{padding:54px 0 0}
+.ldr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,16,14,.55);opacity:0;pointer-events:none;transition:opacity .18s;z-index:4}
+.ldr.on{opacity:1}
+.sp{width:34px;height:34px;border-radius:50%;border:3px solid rgba(127,227,212,.25);border-top-color:var(--teal);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#topbar,#bottom{position:absolute;left:0;right:0;z-index:6;transition:transform .22s ease,opacity .22s ease}
+#topbar{top:0;display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));min-height:54px;background:linear-gradient(180deg,rgba(4,17,15,.97) 70%,rgba(4,17,15,.86));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#reader.clean #topbar{transform:translateY(-105%);opacity:0;pointer-events:none}
+#bottom{bottom:0;display:flex;align-items:center;gap:10px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(4,17,15,.97) 70%,rgba(4,17,15,.86));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#reader.clean #bottom{transform:translateY(105%);opacity:0;pointer-events:none}
+.ib{padding:8px 10px;border-radius:10px;font-size:14.5px;color:#d5ece6;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.ib:active{background:rgba(127,227,212,.12)}
+.ib.on{color:#04211d;background:linear-gradient(145deg,#39c2b1,#1f9486);font-weight:700}
+#btnBack{color:var(--teal);font-weight:600}
+.tinfo{flex:1;min-width:0;padding:0 4px}
+.ttl{font-size:14.5px;font-weight:700;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsub{font-size:11.5px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.racts{display:flex;align-items:center;gap:2px;flex:none}
+.star.on{color:var(--amber)}
+#bottom .ib.round{width:38px;height:38px;border-radius:50%;padding:0;justify-content:center;background:rgba(127,227,212,.08);font-size:20px}
+#slider{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:22px;background:transparent}
+#slider::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(127,227,212,.22)}
+#slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--teal);margin-top:-7px;box-shadow:0 0 0 4px rgba(127,227,212,.18)}
+#slider::-moz-range-track{height:4px;border-radius:2px;background:rgba(127,227,212,.22)}
+#slider::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--teal)}
+#pgInfo{font-size:12.5px;color:#cfe7e1;min-width:74px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tap{position:absolute;top:0;bottom:0;z-index:2}
+.tap.left{left:0;width:26%}
+.tap.mid{left:26%;width:48%}
+.tap.right{right:0;width:26%}
+#reader.htmlmode .tap.left{width:11%;z-index:3}
+#reader.htmlmode .tap.mid{display:none}
+#reader.htmlmode .tap.right{width:11%;z-index:3}
+/* jump sheet */
+.sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);z-index:12;background:#0c2523;border:1px solid rgba(127,227,212,.2);border-bottom:0;border-radius:20px 20px 0 0;padding:12px 18px max(18px,env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.55)}
+.sheet .grab{width:42px;height:4px;border-radius:2px;background:rgba(255,255,255,.22);margin:0 auto 12px}
+.jhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.jhead b{font-size:17px}
+.jhead span{color:var(--mut);font-size:12.5px}
+.jrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.jbtn{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;background:rgba(255,255,255,.03);min-width:44px}
+.jnum{width:92px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#081b19;color:var(--ink);text-align:center;font-size:15px}
+.jgo{background:linear-gradient(145deg,#39c2b1,#1f9486);color:#04211d;font-weight:700;border:0;border-radius:10px;padding:9px 18px;font-size:14.5px}
+.jlab{font-size:12px;color:var(--mut);margin:10px 0 4px}
+.bm{display:inline-flex;align-items:center;gap:4px;background:rgba(255,180,84,.14);border:1px solid rgba(255,180,84,.35);color:#ffd08f;border-radius:999px;padding:4px 6px 4px 11px;font-size:13px;margin:0 6px 6px 0}
+.bm button{color:#ffd08f;font-size:15px;padding:0 4px;line-height:1}
+.jdel{color:#ff9d9d;border:1px solid rgba(255,120,120,.35);background:rgba(255,120,120,.08);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.jhint{font-size:11.5px;color:#7e9a93;margin-top:10px;line-height:1.7}
+#scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:11}
+/* toast */
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:rgba(8,30,28,.96);border:1px solid rgba(127,227,212,.3);color:#e9f5f2;padding:9px 16px;border-radius:999px;font-size:13.5px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1}
+/* drawer */
+#drawer{position:fixed;inset:0;z-index:80;display:flex;justify-content:flex-end}
+#drawer .mask{position:absolute;inset:0;background:rgba(2,10,9,.6)}
+#drawer .panel{position:relative;width:min(440px,100%);height:100%;overflow-y:auto;background:#0b2320;border-left:1px solid rgba(127,227,212,.16);padding:20px 20px 40px;box-shadow:-10px 0 40px rgba(0,0,0,.5)}
+.panel h2{margin:0 0 4px;font-size:19px}
+.panel .sub{color:var(--mut);font-size:12.5px;line-height:1.75;margin:0 0 14px}
+.panel label{display:block;font-size:12.5px;color:#a9c9c2;margin:12px 0 5px}
+.panel input[type=text],.panel input[type=password]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#071917;color:var(--ink);font-size:14px;outline:none}
+.panel input:focus{border-color:var(--teal2)}
+.two{display:flex;gap:10px}.two>div{flex:1}
+.hint{font-size:11.5px;color:#7e9a93;line-height:1.7;margin:6px 0 0}
+.stat{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(127,227,212,.07);border:1px solid var(--line);font-size:12.5px;color:#c6e2db;line-height:1.7;word-break:break-all}
+.stat b{color:var(--teal)}
+.panel .close{float:right;font-size:20px;color:var(--mut);padding:2px 6px}
+.panel .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.panel .row .btn{flex:1;text-align:center;padding:11px 10px}
+@media (max-width:560px){
+  .shelf-inner{padding:16px 14px 26px}
+  .brand h1{font-size:18px}.tag{font-size:11.5px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:18px 12px}
+  .btn{padding:8px 11px;font-size:13.5px}
+  .ttl{font-size:12.8px}
+  .resume{padding:10px 12px}.resume .rtitle{font-size:15px}
+  .del{display:block;opacity:.85}
+  #btnSpread{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== SHELF ===================== -->
+<div id="shelf">
+  <div class="shelf-inner">
+    <div class="brand-row">
+      <div class="brand">
+        <span class="logo">🐋</span>
+        <div><h1>小鲸鱼阅读器</h1><p class="tag">自己导入 · 自动记页 · 换设备也能读</p></div>
+      </div>
+      <div class="acts">
+        <button id="btnImport" class="btn primary">＋ 导入</button>
+        <button id="btnGh" class="round" title="GitHub 云端书架" aria-label="GitHub 云端">☁</button>
+      </div>
+    </div>
+    <div id="resumeWrap"></div>
+    <div id="chips" class="chips"></div>
+    <div id="shelfBody"></div>
+    <div class="foot" id="shelfFoot"></div>
+  </div>
+</div>
+
+<!-- ===================== READER ===================== -->
+<div id="reader" class="hidden chrome-on">
+  <div id="stage"></div>
+  <div class="ldr" id="ldr"><div class="sp"></div></div>
+  <div class="tap left" id="tapL"></div>
+  <div class="tap mid" id="tapM"></div>
+  <div class="tap right" id="tapR"></div>
+  <div id="topbar">
+    <button id="btnBack" class="ib">‹ 书架</button>
+    <div class="tinfo"><div class="ttl" id="rTitle"></div><div class="tsub" id="rSub"></div></div>
+    <div class="racts">
+      <button id="btnSpread" class="ib" title="单页 / 双页">双页</button>
+      <button id="btnMark" class="ib star" title="书签">☆</button>
+      <button id="btnJump" class="ib">跳页</button>
+    </div>
+  </div>
+  <div id="bottom">
+    <button id="btnPrev" class="ib round" aria-label="上一页">‹</button>
+    <input id="slider" type="range" min="1" max="1" value="1">
+    <span id="pgInfo">1 / 1</span>
+    <button id="btnNext" class="ib round" aria-label="下一页">›</button>
+  </div>
+  <div id="scrim" class="hidden"></div>
+  <div id="jump" class="sheet hidden">
+    <div class="grab"></div>
+    <div class="jhead"><b>跳到某一页</b><span id="jTotal"></span></div>
+    <div class="jrow">
+      <button class="jbtn" data-d="-10">−10</button>
+      <button class="jbtn" data-d="-1">−1</button>
+      <input class="jnum" id="jNum" type="number" min="1" inputmode="numeric">
+      <button class="jbtn" data-d="1">+1</button>
+      <button class="jbtn" data-d="10">+10</button>
+      <button class="jgo" id="jGo">跳转</button>
+    </div>
+    <div id="jBmWrap"></div>
+    <div class="jrow" style="margin-top:14px"><button class="jdel hidden" id="jDel">删除这本书</button></div>
+    <div class="jhint">点屏幕左右两侧或左右滑动翻页 · 点中间收起／唤出工具栏。<br>电脑上：← → 翻页，空格下一页，B 加书签，Esc 回书架。</div>
+  </div>
+</div>
+
+<!-- ===================== GITHUB DRAWER ===================== -->
+<div id="drawer" class="hidden">
+  <div class="mask" id="dwMask"></div>
+  <div class="panel">
+    <button class="close" id="dwClose">✕</button>
+    <h2>☁ GitHub 云端书架</h2>
+    <p class="sub">本机导入的书只存在这台设备的浏览器里。<br>想让 iPad、手机、电脑都能看：把书传到你自己的 GitHub 仓库，网站挂在 GitHub Pages 上，任何设备打开同一个网址就行。</p>
+    <div class="two">
+      <div><label>仓库所有者</label><input type="text" id="ghOwner" placeholder="CalvinJigger" autocapitalize="off" autocomplete="off"></div>
+      <div><label>仓库名</label><input type="text" id="ghRepo" placeholder="whale-reader" autocapitalize="off" autocomplete="off"></div>
+    </div>
+    <label>分支</label><input type="text" id="ghBranch" placeholder="main" autocapitalize="off" autocomplete="off">
+    <label>访问令牌 Token（只存在这台设备里）</label><input type="password" id="ghToken" placeholder="ghp_… 或 github_pat_…" autocomplete="off">
+    <p class="hint">Token 需要这个仓库的 Contents 读写权限（经典 PAT 勾 repo 即可；或 Fine‑grained PAT 只选这一个仓库 + Contents: Read and write）。它只保存在当前浏览器，不会写进网址或别人可见的地方。</p>
+    <div class="stat" id="ghStat">还没连接</div>
+    <div class="row">
+      <button class="btn primary" id="ghSave">保存并连接</button>
+      <button class="btn" id="ghUpload" disabled>上传本机书</button>
+    </div>
+    <p class="hint" style="margin-top:14px">上传 = 把本机导入、云端还没有的书推进仓库的 <code>books/</code> 和 <code>library.json</code>。云端书单所有设备共享；「读到第几页、书签」按设备各自记。</p>
+  </div>
+</div>
+
+<input type="file" id="filePick" accept=".pdf,.html,.htm,application/pdf,text/html" multiple hidden>
+<div id="toast"></div>
+
+<script src="vendor/pdf.min.js"></script>
+<script>
+(function(){
+'use strict';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = { meta:'wr:meta', last:'wr:last', spread:'wr:spread', gh:'wr:gh' };
+const DEFAULT_GH = { owner:'CalvinJigger', repo:'whale-reader', branch:'main', token:'' };
+const S = { local:[], cloud:[], books:[], meta:{}, last:null, filter:'all', gh:null, remote:null, cur:null, renderSeq:0 };
+let toastT = 0;
+function toast(msg, ms){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'), ms||1800); }
+
+/* ---------------- storage ---------------- */
+function loadJSON(k, d){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } }
+function saveJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+S.meta = loadJSON(LS.meta, {}); S.last = loadJSON(LS.last, null); S.gh = Object.assign({}, DEFAULT_GH, loadJSON(LS.gh, {}));
+
+function idbOpen(){ return new Promise((res,rej)=>{ const r=indexedDB.open('whale-reader',1); r.onupgradeneeded=e=>{ const db=e.target.result; if(!db.objectStoreNames.contains('books')) db.createObjectStore('books',{keyPath:'id'}); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbAll(){ const db=await idbOpen(); return new Promise((res,rej)=>{ const rq=db.transaction('books','readonly').objectStore('books').getAll(); rq.onsuccess=()=>res(rq.result||[]); rq.onerror=()=>rej(rq.error); }); }
+async function idbPut(b){ const db=await idbOpen(); return new Promise((res,rej)=>{ const tx=db.transaction('books','readwrite'); tx.objectStore('books').put(b); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+async function idbDel(id){ const db=await idbOpen(); return new Promise((res,rej)=>{ const tx=db.transaction('books','readwrite'); tx.objectStore('books').delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+
+function cloudBase(){ const c=S.gh; return 'https://'+c.owner.toLowerCase()+'.github.io/'+c.repo+'/'; }
+function rawBase(){ const c=S.gh; return 'https://raw.githubusercontent.com/'+c.owner+'/'+c.repo+'/'+c.branch+'/'; }
+
+/* ---------------- library ---------------- */
+function normTitle(name){ return String(name||'').replace(/\.(pdf|html?|PDF|HTML?)$/,''); }
+function mergeBooks(){
+  const out=[];
+  S.local.forEach(b=>out.push(Object.assign({}, b, {source:'local'})));
+  (S.cloud||[]).forEach(b=>{ if(!out.some(x=>x.id===b.id)) out.push(Object.assign({}, b, {source:'cloud'})); });
+  out.sort((a,b)=> (b.added||0)-(a.added||0));
+  S.books=out;
+}
+function progressOf(b){
+  const m=S.meta[b.id]||{}; 
+  if(b.ext==='pdf'){ const p=Math.max(1, Math.min(+m.page||1, +b.pages||1)); const tot=+b.pages||1; return {label:(m.page?('第 '+p+' / '+tot+' 页 · '):('共 '+tot+' 页')) + (m.page? Math.round(p/tot*100)+'%':''), pct: m.page? Math.round(p/tot*100):0, read:!!m.page}; }
+  const r=+m.ratio||0; return {label: r>0.004? ('已读 '+Math.round(r*100)+'%') : '网页版 · 可滚动', pct: Math.round(r*100), read:r>0.004};
+}
+function coverHtml(b, cls){
+  if(b.cover) return '<img src="'+esc(b.cover)+'" alt="" loading="lazy">';
+  return '<div class="ph"><span>'+(b.ext==='pdf'?'📄':'🌐')+'</span>'+esc(b.title)+'</div>';
+}
+
+function renderShelf(){
+  mergeBooks();
+  const rd=S.books.filter(b=>progressOf(b).read);
+  // resume card
+  const rw=$('#resumeWrap');
+  const last=S.books.find(b=>b.id===S.last) || rd[0];
+  if(last){ const pr=progressOf(last); rw.innerHTML='<div class="resume" data-id="'+esc(last.id)+'"><div class="cv">'+coverHtml(last)+'</div><div class="rmain"><div class="rlab">继续阅读</div><div class="rtitle">'+esc(last.title)+'</div><div class="rmeta">'+esc(pr.label)+'</div><div class="rbar"><i style="width:'+Math.max(2,pr.pct)+'%"></i></div></div><div class="go">›</div></div>'; rw.querySelector('.resume').onclick=()=>openBook(last.id); }
+  else rw.innerHTML='';
+  // chips
+  const nAll=S.books.length, nRead=rd.length, nLoc=S.local.length, nCld=S.cloud.length;
+  const chips=[['all','全部',nAll],['reading','在读',nRead],['local','本机导入',nLoc],['cloud','云端书架',nCld]];
+  $('#chips').innerHTML=chips.map(c=>'<button class="chip'+(S.filter===c[0]?' on':'')+'" data-f="'+c[0]+'">'+c[1]+'<b>'+c[2]+'</b></button>').join('');
+  $('#chips').querySelectorAll('.chip').forEach(el=>el.onclick=()=>{ S.filter=el.dataset.f; renderShelf(); });
+  // body
+  const body=$('#shelfBody');
+  if(!S.books.length){
+    body.innerHTML='<div class="empty"><span class="big">📥</span><b>书架还是空的</b>点右上角「＋ 导入」选 PDF / HTML 文件，或把文件直接拖进这个页面。<br>只想自己看：导入完就能读，记页只存在这台设备。<br>想让多台设备都能看：点 ☁ 连 GitHub，把书传上去。</div>';
+  }else{
+    let list=S.books;
+    if(S.filter==='reading') list=rd;
+    else if(S.filter==='local') list=S.local;
+    else if(S.filter==='cloud') list=S.cloud;
+    list=rd.length? list.slice() : list;
+    if(!list.length) body.innerHTML='<div class="empty">这个分类下还没有书</div>';
+    else {
+      body.innerHTML='<div class="sec-h">'+(S.filter==='all'?'全部书架':(S.filter==='reading'?'在读':(S.filter==='local'?'本机导入':'云端书架')))+'<small>'+list.length+' 本</small></div><div class="grid">'+list.map(b=>{
+        const pr=progressOf(b);
+        return '<div class="card" data-id="'+esc(b.id)+'"><div class="cv">'+coverHtml(b)+(b.source==='cloud'?'<span class="badge">☁ 云端</span>':'')+(pr.read?'<span class="badge read">在读</span>':'')+(b.source==='local'?'<span class="del" title="从本机删除">×</span>':'')+'</div><div class="ttl">'+esc(b.title)+'</div><div class="tmeta">'+(b.ext==='pdf'?('PDF · '+(b.pages||'?')+' 页'):'网页版')+' · '+esc(pr.label)+'</div></div>';
+      }).join('')+'</div>';
+      body.querySelectorAll('.card').forEach(el=>{ el.onclick=(ev)=>{ if(ev.target.classList.contains('del')) return; openBook(el.dataset.id); }; });
+      body.querySelectorAll('.del').forEach(el=>{ el.onclick=async(ev)=>{ ev.stopPropagation(); const id=el.closest('.card').dataset.id; if(!confirm('从这台设备删除这本书？（云端仓库里的不受影响）')) return; await idbDel(id); delete S.meta[id]; saveJSON(LS.meta,S.meta); if(S.last===id){S.last=null;saveJSON(LS.last,null);} await refreshLocal(); toast('已从本机删除'); }; });
+    }
+  }
+  const g=S.gh;
+  $('#shelfFoot').innerHTML='小鲸鱼阅读器 · 在线版 &nbsp;|&nbsp; 云端仓库 <b>'+esc(g.owner+'/'+g.repo)+'</b>'+(S.cloud.length?' · 云端 '+S.cloud.length+' 本':' · 云端书架为空')+'<br>导入的书只存在这台设备；上传到 GitHub 后，任何设备打开本站都能看到。';
+}
+
+/* ---------------- github ---------------- */
+function ghHeaders(){ const c=S.gh; return { 'Authorization':'Bearer '+c.token, 'Accept':'application/vnd.github+json', 'Content-Type':'application/json' }; }
+async function ghApi(path, method, body){
+  const c=S.gh; const r=await fetch('https://api.github.com/repos/'+c.owner+'/'+c.repo+path, {method:method||'GET', headers:ghHeaders(), body:body?JSON.stringify(body):undefined});
+  if(!r.ok){ let t=''; try{t=await r.text();}catch(e){} throw new Error(r.status+' '+t.slice(0,160)); }
+  return r.status===204?null:r.json();
+}
+function b64FromBytes(u8){ let s=''; const CH=0x8000; for(let i=0;i<u8.length;i+=CH) s+=String.fromCharCode.apply(null, u8.subarray(i,i+CH)); return btoa(s); }
+function bytesFromText(t){ return new TextEncoder().encode(t); }
+function bytesFromDataURL(d){ const b=atob(d.split(',')[1]); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+async function ghPutFile(path, bytes, message){
+  const c=S.gh; let sha=null;
+  try{ const j=await ghApi('/contents/'+path.split('/').map(encodeURIComponent).join('/')+'?ref='+encodeURIComponent(c.branch)); sha=j.sha; }catch(e){}
+  return ghApi('/contents/'+path.split('/').map(encodeURIComponent).join('/'), 'PUT', {message:message, content:b64FromBytes(bytes), branch:c.branch, sha:sha||undefined});
+}
+async function fetchRemote(){
+  const urls=[cloudBase()+'library.json?t='+Date.now(), rawBase()+'library.json?t='+Date.now()];
+  for(const u of urls){
+    try{
+      const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(), 4500);
+      const r=await fetch(u, {cache:'no-store', signal:ctl.signal}); clearTimeout(tm);
+      if(!r.ok) continue;
+      const j=await r.json(); return {books:Array.isArray(j.books)?j.books:[]};
+    }catch(e){}
+  }
+  return null;
+}
+async function refreshCloud(silent){
+  const rem=await fetchRemote();
+  if(rem){ S.remote=rem; S.cloud=rem.books.map(b=>Object.assign({},b,{cover:b.cover?(cloudBase()+b.cover):'',url:b.file?(cloudBase()+b.file):''})); }
+  else { S.cloud=[]; if(!silent) toast('还没连上云端书单（检查仓库名/网络）'); }
+  const st=$('#ghStat');
+  if(st) st.innerHTML= S.cloud.length? ('已连接 <b>'+esc(S.gh.owner+'/'+S.gh.repo)+'</b> · 云端已有 <b>'+S.cloud.length+'</b> 本书<br>'+esc(cloudBase())) : ('仓库 <b>'+esc(S.gh.owner+'/'+S.gh.repo)+'</b> 还没连上或云端书架为空'+(S.gh.token?'':' · 还没填 Token'));
+  const up=$('#ghUpload'); if(up){ const todo=S.local.filter(b=>!(S.remote&&S.remote.books.some(x=>x.id===b.id))); up.disabled=!S.gh.token||!todo.length; up.textContent=todo.length?('上传本机书（'+todo.length+' 本）'):'本机书都在云端了'; }
+  renderShelf();
+}
+async function uploadLocal(){
+  const c=S.gh; if(!c.token){ toast('先填 Token'); return; }
+  const rem=await fetchRemote(); const lib=rem||{books:[]};
+  const have=new Set(lib.books.map(b=>b.id));
+  const todo=S.local.filter(b=>!have.has(b.id));
+  if(!todo.length){ toast('本机书都已在云端'); refreshCloud(true); return; }
+  const btn=$('#ghUpload'); btn.disabled=true;
+  let done=0;
+  try{
+    for(const b of todo){
+      btn.textContent='上传中 '+(done+1)+'/'+todo.length;
+      const file='books/'+b.id+'.'+b.ext;
+      const bytes=new Uint8Array(await b.blob.arrayBuffer());
+      await ghPutFile(file, bytes, 'reader: add '+b.title);
+      let cover='';
+      if(b.cover){ cover='covers/'+b.id+'.jpg'; await ghPutFile(cover, bytesFromDataURL(b.cover), 'reader: cover '+b.title); }
+      lib.books.push({id:b.id,title:b.title,ext:b.ext,size:b.size,added:b.added,pages:b.pages||0,file:file,cover:cover});
+      done++;
+    }
+    await ghPutFile('library.json', bytesFromText(JSON.stringify({updated:Date.now(), books:lib.books}, null, 1)), 'reader: update library');
+    toast('已上传 '+done+' 本，云端书单已更新'); 
+  }catch(e){ toast('上传失败：'+String(e.message||e).slice(0,80), 3500); }
+  await refreshCloud(true);
+}
+
+/* ---------------- drawer ---------------- */
+function openDrawer(){
+  const g=S.gh; $('#ghOwner').value=g.owner; $('#ghRepo').value=g.repo; $('#ghBranch').value=g.branch; $('#ghToken').value=g.token||'';
+  $('#drawer').classList.remove('hidden');
+  const up=$('#ghUpload'); up.disabled=true; up.textContent='上传本机书';
+  const st=$('#ghStat'); st.textContent = g.token? '点「保存并连接」检查仓库…' : '还没填 Token（只在本机导入阅读的话不需要它）';
+  if(g.token) refreshCloud(true);
+}
+function closeDrawer(){ $('#drawer').classList.add('hidden'); }
+$('#btnGh').onclick=openDrawer; $('#dwClose').onclick=closeDrawer; $('#dwMask').onclick=closeDrawer;
+$('#ghSave').onclick=async()=>{
+  const g={ owner:$('#ghOwner').value.trim()||'CalvinJigger', repo:$('#ghRepo').value.trim()||'whale-reader', branch:$('#ghBranch').value.trim()||'main', token:$('#ghToken').value.trim() };
+  S.gh=g; saveJSON(LS.gh,g);
+  const st=$('#ghStat'); st.textContent='连接中…';
+  try{
+    const j=await fetch('https://api.github.com/repos/'+g.owner+'/'+g.repo, {headers:{'Authorization':'Bearer '+g.token,'Accept':'application/vnd.github+json'}});
+    if(!j.ok) throw new Error(j.status===401?'Token 无效':(j.status===404?'仓库不存在或 Token 没权限':'HTTP '+j.status));
+    const rj=await j.json(); st.innerHTML='已连接 <b>'+esc(rj.full_name)+'</b>'+(rj.has_pages?' · Pages 已开启':' · 注意：还没开 Pages');
+    await refreshCloud(true);
+  }catch(e){ st.textContent='连接失败：'+String(e.message||e).slice(0,90); }
+};
+$('#ghUpload').onclick=uploadLocal;
+
+/* ---------------- import ---------------- */
+function uid(){ return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+async function makePdfCover(doc){
+  try{
+    const page=await doc.getPage(1); const vp1=page.getViewport({scale:1});
+    const scale=Math.min(320/vp1.width, 440/vp1.height);
+    const vp=page.getViewport({scale:scale});
+    const cv=document.createElement('canvas'); cv.width=Math.max(1,Math.floor(vp.width)); cv.height=Math.max(1,Math.floor(vp.height));
+    await page.render({canvasContext:cv.getContext('2d'), viewport:vp}).promise;
+    return cv.toDataURL('image/jpeg', 0.72);
+  }catch(e){ return ''; }
+}
+async function importFiles(fileList){
+  const files=Array.from(fileList||[]); if(!files.length) return;
+  toast('正在导入 '+files.length+' 个文件…', 4000);
+  let ok=0, fail=0;
+  for(const f of files){
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    try{
+      if(ext==='pdf'){
+        const buf=await f.arrayBuffer();
+        const doc=await pdfjsLib.getDocument({data:buf}).promise;
+        const pages=doc.numPages;
+        const cover=await makePdfCover(doc);
+        const b={ id:uid(), name:f.name, title:normTitle(f.name), ext:'pdf', size:f.size, added:Date.now(), pages:pages, cover:cover, blob:f };
+        await idbPut(b); ok++;
+      }else if(ext==='html'||ext==='htm'){
+        const txt=await f.text();
+        const m=txt.match(/<title[^>]*>([^<]{1,120})<\/title>/i);
+        const title=(m?m[1].trim():'')||normTitle(f.name);
+        const b={ id:uid(), name:f.name, title:title, ext:'html', size:f.size, added:Date.now(), pages:0, cover:'', blob:new Blob([txt],{type:'text/html'}) };
+        await idbPut(b); ok++;
+      }else{ fail++; }
+    }catch(e){ console.warn('import fail', f.name, e); fail++; }
+  }
+  await refreshLocal();
+  toast('导入完成：成功 '+ok+' 个'+(fail?('，跳过/失败 '+fail+' 个（只支持 PDF 和 HTML）'):''), 2600);
+  if(ok) refreshCloud(true);
+}
+async function refreshLocal(){
+  const rows=await idbAll();
+  S.local=rows.map(r=>({ id:r.id, name:r.name, title:r.title, ext:r.ext, size:r.size, added:r.added, pages:r.pages||0, cover:r.cover||'', blob:r.blob }));
+  renderShelf();
+}
+$('#btnImport').onclick=()=>$('#filePick').click();
+$('#filePick').onchange=async(e)=>{ const fs=Array.from(e.target.files||[]); e.target.value=''; await importFiles(fs); };
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev, e=>{ e.preventDefault(); document.body.classList.add('dragover'); }));
+['dragleave','drop'].forEach(ev=>document.addEventListener(ev, e=>{ e.preventDefault(); document.body.classList.remove('dragover'); }));
+document.addEventListener('drop', e=>{ if(!$('#reader').classList.contains('hidden')) return; if(e.dataTransfer&&e.dataTransfer.files) importFiles(e.dataTransfer.files); });
+
+/* ---------------- reader ---------------- */
+const R = { book:null, doc:null, page:1, total:1, spread:false, mode:'pdf', seq:0, htmlUrl:null, clean:false, hideT:0, rendering:false };
+function readPref(){ return localStorage.getItem(LS.spread); }
+function wantSpread(){
+  const p=readPref(); if(p==='1') return true; if(p==='0') return false;
+  return window.innerWidth>=900 && window.innerWidth>window.innerHeight;
+}
+function setChrome(on){ $('#reader').classList.toggle('clean', !on); R.clean=!on; if(on) armHide(); }
+function armHide(){ clearTimeout(R.hideT); if(R.mode!=='pdf') return; R.hideT=setTimeout(()=>{ if(!$('#jump').classList.contains('hidden')) return; setChrome(false); }, 7000); }
+function showChrome(){ setChrome(true); }
+function loader(on){ $('#ldr').classList.toggle('on', !!on); }
+
+function saveMeta(){
+  if(!R.book) return;
+  const m=S.meta[R.book.id]||{};
+  if(R.mode==='pdf'){ m.page=R.page; m.total=R.total; }
+  m.updated=Date.now(); S.meta[R.book.id]=m; saveJSON(LS.meta, S.meta);
+  S.last=R.book.id; saveJSON(LS.last, S.last);
+}
+function updateHud(){
+  const b=R.book; if(!b) return;
+  $('#rTitle').textContent=b.title;
+  const m=S.meta[b.id]||{};
+  const bm=(m.bookmarks||[]).includes(R.page);
+  $('#btnMark').classList.toggle('on', bm); $('#btnMark').textContent=bm?'★':'☆';
+  if(R.mode==='pdf'){
+    const end=R.spread&&R.page<R.total? R.page+1 : R.page;
+    $('#rSub').textContent='第 '+(R.spread&&R.page<R.total? (R.page+'–'+end) : R.page)+' 页 / 共 '+R.total+' 页'+(R.spread?' · 双页模式':' · 单页模式');
+    $('#pgInfo').textContent=(R.spread&&R.page<R.total? (R.page+'–'+end) : R.page)+' / '+R.total;
+    const sl=$('#slider'); sl.max=R.total; sl.value=R.page;
+    // 填充进度条颜色（webkit）
+    const pct=(R.page-1)/Math.max(1,R.total-1)*100;
+    sl.style.background='linear-gradient(90deg, rgba(127,227,212,.75) '+pct+'%, rgba(127,227,212,.18) '+pct+'%)';
+    $('#btnSpread').textContent=R.spread?'单页':'双页';
+  } else {
+    $('#rSub').textContent='网页版 · 滚动阅读'+(m.ratio>0.004?(' · 已读 '+Math.round(m.ratio*100)+'%'):'');
+  }
+  const rd=document.getElementById('reader');
+  rd.classList.toggle('htmlmode', R.mode!=='pdf');
+  $('#btnSpread').style.display=R.mode==='pdf'?'':'none';
+  $('#btnJump').style.display=R.mode==='pdf'?'':'none';
+  $('#btnMark').style.display=R.mode==='pdf'?'':'none';
+  $('#bottom').style.display=R.mode==='pdf'?'':'none';
+}
+function clearStage(){ const st=$('#stage'); st.classList.remove('spread'); st.innerHTML=''; R.htmlUrl=null; }
+
+async function openBook(id, startPage){
+  const b=S.books.find(x=>x.id===id); if(!b){ location.hash='#/shelf'; return; }
+  const rd=document.getElementById('reader');
+  $('#shelf').style.display='none'; rd.classList.remove('hidden'); rd.classList.remove('clean');
+  R.book=b; R.page=1; R.total=1; R.mode='pdf'; R.doc=null;
+  if(location.hash!=='#/r/'+encodeURIComponent(id)) history.replaceState(null,'','#/r/'+encodeURIComponent(id));
+  clearStage(); showChrome(); loader(true);
+  const seq=++R.seq;
+  try{
+    if(b.ext==='pdf'){
+      let doc;
+      if(b.source==='local'){ const buf=await b.blob.arrayBuffer(); doc=await pdfjsLib.getDocument({data:buf}).promise; }
+      else { doc=await pdfjsLib.getDocument({url:b.url}).promise; }
+      if(seq!==R.seq) return;
+      R.doc=doc; R.total=doc.numPages; R.mode='pdf'; R.spread=wantSpread();
+      const m=S.meta[b.id]||{}; let p=+startPage||+m.page||1; if(p<1||p>R.total) p=1;
+      if(R.spread && p>1 && p%2===0) p=p-1;
+      R.page=p;
+      updateHud(); await renderPdf(); saveMeta();
+      if(R.spread){ /* preload neighbor doc pages silently */ }
+    }else{
+      R.mode='html'; R.spread=false; R.total=0;
+      const url=URL.createObjectURL(b.blob); R.htmlUrl=url;
+      const st=$('#stage'); const ifr=document.createElement('iframe'); ifr.src=url; ifr.id='htmlFrame'; ifr.setAttribute('allow','fullscreen');
+      st.appendChild(ifr); updateHud(); showChrome();
+      await new Promise(res=>{ ifr.onload=()=>res(); setTimeout(res, 4000); });
+      if(seq!==R.seq) return;
+      const m=S.meta[b.id]||{};
+      try{
+        const d=ifr.contentDocument, w=ifr.contentWindow;
+        if(d && m.ratio>0.004){
+          const maxH=d.documentElement.scrollHeight-w.innerHeight;
+          if(maxH>0) w.scrollTo(0, Math.round(m.ratio*maxH));
+        }
+        ifr.contentWindow.addEventListener('scroll', ()=>{ if(R.seq!==seq||R.mode!=='html') return; clearTimeout(R._hs); R._hs=setTimeout(()=>{ try{ const dd=ifr.contentDocument, ww=ifr.contentWindow; const mh=Math.max(1, dd.documentElement.scrollHeight-ww.innerHeight); const ratio=Math.min(1, Math.max(0, ww.scrollY/mh)); const mm=S.meta[b.id]||{}; mm.ratio=ratio; mm.updated=Date.now(); S.meta[b.id]=mm; saveJSON(LS.meta,S.meta); S.last=b.id; saveJSON(LS.last,S.last); }catch(e){} }, 260); }, {passive:true});
+      }catch(e){ console.warn('html restore', e); }
+      loader(false); S.last=b.id; saveJSON(LS.last,S.last);
+    }
+  }catch(e){
+    if(seq!==R.seq) return;
+    loader(false); console.error(e); toast('打开失败：'+String(e.message||e).slice(0,70), 3000);
+  }
+  loader(false);
+}
+
+async function renderPdf(){
+  const seq=++R.seq; const doc=R.doc; if(!doc) return;
+  const pages = (R.spread && R.page<R.total)? [R.page, R.page+1] : [R.page];
+  const old=$('#stage'); const st=$('#stage'); st.innerHTML=''; st.classList.toggle('spread', pages.length>1);
+  loader(true);
+  const availW = st.clientWidth - 20, availH = st.clientHeight - 12;
+  const dpr = Math.min(window.devicePixelRatio||1, 2.2);
+  try{
+    const vps=[]; for(const n of pages){ const pg=await doc.getPage(n); vps.push({pg, vp1:pg.getViewport({scale:1})}); }
+    const maxW = pages.length>1 ? (availW-8)/2 : availW;
+    const maxH = availH;
+    let cssScale=Infinity; vps.forEach(v=>{ cssScale=Math.min(cssScale, maxW/v.vp1.width, maxH/v.vp1.height); });
+    if(!isFinite(cssScale)||cssScale<=0) cssScale=0.5;
+    for(const v of vps){
+      const vp=v.pg.getViewport({scale: cssScale*dpr});
+      const cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(vp.width)); cv.height=Math.max(1,Math.round(vp.height));
+      // 先用 CSS 最大尺寸约束（css 像素）
+      cv.style.width=Math.round(v.vp1.width*cssScale)+'px'; cv.style.height=Math.round(v.vp1.height*cssScale)+'px';
+      st.appendChild(cv);
+      const task=v.pg.render({canvasContext:cv.getContext('2d', {alpha:false}), viewport:vp});
+      await task.promise;
+      if(seq!==R.seq) return;
+    }
+  }catch(e){ console.warn('render err', e); }
+  if(seq===R.seq) loader(false);
+}
+
+function gotoPage(p, save){
+  if(R.mode!=='pdf') return;
+  p=Math.max(1, Math.min(R.total, Math.round(p)||1));
+  if(R.spread && p>1 && p%2===0) p=p-1;
+  R.page=p; updateHud();
+  renderPdf().then(()=>{ if(save!==false){ saveMeta(); } armHide(); });
+}
+function nextPage(){ if(R.mode!=='pdf') return; const step=R.spread?2:1; if(R.page+step<=R.total) gotoPage(R.page+step); else if(R.spread && R.page<R.total) gotoPage(R.total); else toast('已是最后一页', 900); }
+function prevPage(){ if(R.mode!=='pdf') return; const step=R.spread?2:1; if(R.page>1) gotoPage(R.page-step); else toast('已是第一页', 900); }
+
+function closeReader(){
+  R.seq++; saveMeta(); clearTimeout(R.hideT);
+  document.getElementById('reader').classList.add('hidden'); $('#shelf').style.display='';
+  clearStage(); R.book=null; R.doc=null; loader(false);
+  history.replaceState(null,'','#/shelf');
+  refreshLocal().catch(()=>{}); refreshCloud(true);
+  const last=S.books.find(b=>b.id===S.last); // keep last for resume card
+}
+
+/* ---------------- events ---------------- */
+$('#btnBack').onclick=closeReader;
+$('#btnPrev').onclick=()=>{ prevPage(); };
+$('#btnNext').onclick=()=>{ nextPage(); };
+$('#slider').oninput=e=>{ const v=+e.target.value; $('#pgInfo').textContent=(R.spread&&v<R.total? (v+'–'+(v+1)):v)+' / '+R.total; };
+$('#slider').onchange=e=>{ gotoPage(+e.target.value); };
+$('#btnSpread').onclick=()=>{ localStorage.setItem(LS.spread, R.spread?'0':'1'); R.spread=!R.spread; let p=R.page; if(R.spread && p>1 && p%2===0) p=p-1; R.page=p; updateHud(); renderPdf().then(()=>{ saveMeta(); armHide(); }); };
+$('#btnMark').onclick=()=>{ const b=R.book; if(!b) return; const m=S.meta[b.id]||{}; m.bookmarks=m.bookmarks||[]; const i=m.bookmarks.indexOf(R.page); if(i>=0){ m.bookmarks.splice(i,1); toast('已取消书签'); } else { m.bookmarks.push(R.page); m.bookmarks.sort((a,b)=>a-b); toast('已加书签 · P.'+R.page); } S.meta[b.id]=m; saveJSON(LS.meta,S.meta); updateHud(); armHide(); };
+
+function openJump(){ if(R.mode!=='pdf') return; const m=S.meta[R.book.id]||{}; const bms=m.bookmarks||[];
+  $('#jTotal').textContent='共 '+R.total+' 页 · '+(R.spread?'双页模式':'单页模式'); $('#jNum').value=R.page; $('#jNum').max=R.total;
+  $('#jBmWrap').innerHTML = bms.length? '<div class="jlab">书签 · 点一下跳过去</div>'+bms.map(p=>'<span class="bm">P.'+p+' <button data-p="'+p+'" title="删书签">×</button></span>').join('') : '';
+  $('#jDel').classList.toggle('hidden', R.book.source!=='local');
+  $('#jump').classList.remove('hidden'); $('#scrim').classList.remove('hidden'); clearTimeout(R.hideT);
+  $('#jBmWrap').querySelectorAll('.bm').forEach(el=>{ el.onclick=(ev)=>{ const p=+el.dataset.p; if(ev.target.tagName==='BUTTON'){ const mm=S.meta[R.book.id]; mm.bookmarks=(mm.bookmarks||[]).filter(x=>x!==p); saveJSON(LS.meta,S.meta); updateHud(); openJump(); return; } closeJump(); gotoPage(p); }; });
+}
+function closeJump(){ $('#jump').classList.add('hidden'); $('#scrim').classList.add('hidden'); armHide(); }
+$('#btnJump').onclick=openJump; $('#scrim').onclick=closeJump;
+$('#jGo').onclick=()=>{ const v=+$('#jNum').value; if(!v||v<1||v>R.total){ toast('页码要在 1–'+R.total+' 之间'); return; } closeJump(); gotoPage(v); };
+$('#jNum').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#jGo').click(); });
+document.querySelectorAll('.jbtn').forEach(b=>{ b.onclick=()=>{ const v=(+$('#jNum').value||R.page)+(+b.dataset.d); $('#jNum').value=Math.max(1,Math.min(R.total,v)); }; });
+$('#jDel').onclick=async()=>{ const id=R.book.id; if(!confirm('从这台设备删除《'+R.book.title+'》？（云端不受影响）')) return; closeJump(); await idbDel(id); delete S.meta[id]; saveJSON(LS.meta,S.meta); if(S.last===id){S.last=null;saveJSON(LS.last,null);} closeReader(); toast('已删除'); };
+
+/* taps & swipe */
+let pt=null;
+function onDown(e){ if(e.target.closest('#topbar,#bottom,#jump,.sheet')) return; pt={x:e.clientX, y:e.clientY, t:Date.now()}; }
+function onUp(e){
+  if(!pt) return; const dx=e.clientX-pt.x, dy=e.clientY-pt.y, dt=Date.now()-pt.t; const moved=Math.abs(dx)>10||Math.abs(dy)>10; pt=null;
+  if(moved){ if(Math.abs(dx)>44 && Math.abs(dx)>Math.abs(dy)*1.2){ if(dx<0) nextPage(); else prevPage(); } return; }
+  const x=e.clientX, w=window.innerWidth, y=e.clientY;
+  if(R.mode!=='pdf'){ // html: 左右边缘滚动一屏
+    if(x<w*0.12){ htmlScroll(-1); } else if(x>w*0.88){ htmlScroll(1); } return;
+  }
+  if(x<w*0.26) prevPage(); else if(x>w*0.74) nextPage(); else { if(R.clean) showChrome(); else setChrome(false); }
+}
+function htmlScroll(dir){ try{ const f=document.getElementById('htmlFrame'); if(f){ f.contentWindow.scrollBy({top:dir*Math.round(f.clientHeight*0.86), behavior:'smooth'}); } }catch(e){} }
+['#tapL','#tapM','#tapR'].forEach(sel=>{ const el=$(sel); el.addEventListener('pointerdown', onDown); el.addEventListener('pointerup', onUp); });
+document.getElementById('reader').addEventListener('pointerdown', e=>{ if(e.target.id!=='stage' && !e.target.closest('#topbar,#bottom,#jump,.sheet')) {} }, true);
+window.addEventListener('keydown', e=>{
+  if(document.getElementById('reader').classList.contains('hidden')) return;
+  if(e.key==='Escape'){ if(!$('#jump').classList.contains('hidden')) closeJump(); else closeReader(); return; }
+  if(R.mode!=='pdf') return;
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); nextPage(); }
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prevPage(); }
+  else if(e.key==='b'||e.key==='B'){ $('#btnMark').click(); }
+});
+let rsT=0;
+window.addEventListener('resize', ()=>{ if(document.getElementById('reader').classList.contains('hidden')||R.mode!=='pdf') return; const ns=wantSpread(); if(ns!==R.spread){ R.spread=ns; if(R.spread&&R.page>1&&R.page%2===0) R.page-=1; updateHud(); } clearTimeout(rsT); rsT=setTimeout(()=>{ renderPdf().then(saveMeta); }, 160); });
+window.addEventListener('orientationchange', ()=>{ setTimeout(()=>window.dispatchEvent(new Event('resize')), 250); });
+
+/* hash routing */
+function route(){
+  const h=location.hash||'';
+  if(h.indexOf('#/r/')===0){ const id=decodeURIComponent(h.slice(4)); const b=S.books.find(x=>x.id===id); if(b){ if(!R.book||R.book.id!==id) openBook(id); return; } }
+  // shelf
+  document.getElementById('reader').classList.add('hidden'); $('#shelf').style.display='';
+  if(!h) history.replaceState(null,'','#/shelf');
+}
+window.addEventListener('hashchange', ()=>{ if(location.hash==='#/shelf'){ if(!$('#reader').classList.contains('hidden')) closeReader(); } else route(); });
+
+/* ---------------- boot ---------------- */
+(async function boot(){
+  try{
+    await refreshLocal();
+    const h=location.hash||'';
+    const rid = h.indexOf('#/r/')===0 ? decodeURIComponent(h.slice(4)) : null;
+    if(h==='#/shelf'){ /* stay on shelf */ }
+    else if(rid){ if(S.books.some(b=>b.id===rid)) openBook(rid); }
+    else if(S.last && S.books.some(b=>b.id===S.last)){ openBook(S.last); }
+    else history.replaceState(null,'','#/shelf');
+    // 云端书单后台刷新，不阻塞打开上次的书
+    refreshCloud(true).then(()=>{ if(rid && !R.book && S.books.some(b=>b.id===rid)) openBook(rid); else if(rid && !R.book && !S.books.some(b=>b.id===rid)) location.hash='#/shelf'; });
+  }catch(e){ console.error(e); toast('加载失败：'+String(e.message||e), 3000); }
+})();
+})();
+</script>
+</body>
+</html>
