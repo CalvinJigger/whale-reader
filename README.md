@@ -1,9 +1,23 @@
 ﻿# 小鲸鱼阅读器 · 在线版
 
-自己导入 PDF / HTML，自动记页，iPad 横屏双页、竖屏单页。纯静态（pdf.js 在浏览器里渲染），挂在 GitHub Pages 上，任何设备打开网址就能用。
+自己导入 PDF / HTML，自动记页；手机竖屏单页、iPad 横屏双页、电脑大屏双页。纯静态站（pdf.js 在浏览器里渲染），挂在 GitHub Pages 上，任何设备打开网址就能用。
 
-- 书架：「＋ 导入」选文件（或把文件拖进页面）。导入的书存在当前浏览器的 IndexedDB 里，只在这台设备可见。
-- 云端书架：点 ☁ 填 GitHub Token →「上传本机书」把书传进本仓库 `books/` 与 `library.json`，所有设备打开本站即可看到云端书。
-- 阅读进度、书签按设备记在 localStorage（`wr:meta` / `wr:last`）。
+**网址：** https://calvinjigger.github.io/whale-reader/
 
-数据：`books/`（PDF/HTML）、`covers/`（封面 jpg）、`library.json`（书单）。
+## 怎么用
+
+1. 打开网址，点右上角「＋ 导入」，选 PDF 或 HTML 文件（电脑上也可以直接把文件拖进页面）。
+2. 点书封面开始读：点左右两侧翻页（或滑动、方向键），底部滑块拖动跳页，顶部「跳页」里有书签和页码输入。
+3. 合上再打开会自动回到上次那页；每台设备的阅读进度和书签各自记在浏览器里。
+
+## 让所有设备看到同一批书（云端书架）
+
+1. 点右上角 ☁，填 GitHub 用户名、仓库名（默认就是这个仓库）、分支和 Token（只存在这台设备的浏览器里）。
+2. 点「保存并连接」→「上传本机书」：书传进本仓库 `books/`，封面进 `covers/`，书单写进 `library.json`。
+3. GitHub Pages 大约 1 分钟后同步完；之后任何设备打开网址，书架里就能看到「云端」书。上传时封面/进度只占自己的浏览器，删本机书不会删云端。
+
+## 文件说明
+
+- `index.html` 整个应用（单文件）
+- `vendor/pdf.min.js`、`vendor/pdf.worker.min.js` pdf.js 3.11.174
+- `books/`、`covers/`、`library.json` 云端书
