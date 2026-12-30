@@ -392,9 +392,10 @@ async function uploadLocal(){
     S.remote={books:lib.books};
     S.cloud=lib.books.map(b=>Object.assign({},b,{cover:b.cover?(cloudBase()+b.cover):'',url:b.file?(cloudBase()+b.file):''}));
     renderShelf();
+    { const st=$('#ghStat'); if(st) st.innerHTML='已连接 <b>'+esc(S.gh.owner+'/'+S.gh.repo)+'</b> · 云端已有 <b>'+S.cloud.length+'</b> 本书（刚上传，GitHub Pages 同步约 1 分钟）';
+      const up=$('#ghUpload'); if(up){ up.disabled=true; up.textContent='本机书都在云端了'; } }
     pollCloud(lib.books.length);
   }catch(e){ toast('上传失败：'+String(e.message||e).slice(0,80), 3500); }
-  refreshCloud(true);
 }
 let cloudPollT=0;
 function pollCloud(want){
@@ -552,7 +553,9 @@ async function openBook(id, startPage){
       if(R.spread){ /* preload neighbor doc pages silently */ }
     }else{
       R.mode='html'; R.spread=false; R.total=0;
-      const url=URL.createObjectURL(b.blob); R.htmlUrl=url;
+      let hblob=b.blob;
+      if(!hblob && b.url){ const rr=await fetch(b.url); if(!rr.ok) throw new Error('HTTP '+rr.status); hblob=await rr.blob(); }
+      const url=URL.createObjectURL(hblob); R.htmlUrl=url;
       const st=$('#stage'); const ifr=document.createElement('iframe'); ifr.src=url; ifr.id='htmlFrame'; ifr.setAttribute('allow','fullscreen');
       st.appendChild(ifr); updateHud(); showChrome();
       await new Promise(res=>{ ifr.onload=()=>res(); setTimeout(res, 4000); });
